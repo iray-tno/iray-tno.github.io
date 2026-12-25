@@ -1,37 +1,37 @@
 # iray-tno
 
-> Personal portal and open-source software directory for iray-tno (tanao). Features developer tools, Windows system utilities, universal UI compilers, and open-source libraries.
+> Personal portal and open-source software directory for iray-tno (tanao). Features developer tools, Windows system utilities, universal UI compilers, and open-source projects.
 
-- Profile: https://github.com/iray-tno
-- Twitter / X: https://twitter.com/iray_tno
-- Blog: http://chiranoura.nobody.jp/
+- GitHub: https://github.com/iray-tno
+- X: https://x.com/iray_tno
 - Website: https://iray-tno.github.io/
 - Japanese Portal: https://iray-tno.github.io/ja/
 
 ## Featured Projects
 
-- [Envarly](https://iray-tno.github.io/envarly/): A modern, intuitive Windows environment variable manager built with Tauri v2, React, TypeScript, and Rust. Inspect, edit, and safely preview changes before applying them to the registry. Features PATH auditing, encrypted snapshots, and secret detection.
+- [Envarly](https://iray-tno.github.io/envarly/): Windows environment variable manager built with Tauri v2, React, TypeScript, and Rust. Preview every change as a diff before it touches the registry, with safe PATH editing, secret detection, and encrypted snapshots.
   - Website: https://iray-tno.github.io/envarly/
   - GitHub: https://github.com/iray-tno/envarly
   - Language: TypeScript, Rust
   - Platform: Windows 10, Windows 11
 
-- [Hozo](https://iray-tno.github.io/hozo/): A Rust-powered universal UI compiler and accessibility-first layer for React Native. Compiles JSX into semantic, high-performance HTML/CSS web output or React Native primitives. Static paths compile away with zero runtime styling.
+- [Hozo](https://iray-tno.github.io/hozo/): A Rust-powered universal UI framework and compiler for React Native. Write components with React Native primitives and Tailwind classes, and compile them into semantic HTML, CSS, and ARIA on the Web or native StyleSheet UI on iOS and Android.
   - Website: https://iray-tno.github.io/hozo/
+  - Documentation: https://iray-tno.github.io/hozo/docs/
   - GitHub: https://github.com/iray-tno/hozo
   - Language: Rust, TypeScript
   - Platform: Web, iOS, Android
 
-## Other Projects & Utilities
+## Other Projects & Tools
 
-- [ankiniki](https://github.com/iray-tno/ankiniki): Flashcard and spaced repetition learning application tailored for developers.
+- [Ankiniki](https://github.com/iray-tno/ankiniki): Anki note authoring, management, and study tool spanning CLI, VS Code, and a Tauri desktop app, with Markdown lesson authoring and AnkiConnect sync.
   - GitHub: https://github.com/iray-tno/ankiniki
   - Language: TypeScript
 
-- [prepkit](https://github.com/iray-tno/prepkit): Developer utility toolkit and workspace automation scripts to accelerate day-to-day workflow.
+- [PrepKit](https://github.com/iray-tno/prepkit): Python CLI toolkit for competitive programming and machine learning workflows — C++/Rust preprocessing and minifying, test running, experiment tracking, and automation for AtCoder, CodinGame, and Kaggle.
   - GitHub: https://github.com/iray-tno/prepkit
   - Language: Python
 
-- [chirashi-js](https://github.com/iray-tno/chirashi-js): Lightweight JavaScript and TypeScript utility library focused on clean and composable helpers.
+- [chirashi-js](https://github.com/iray-tno/chirashi-js): Personal blog monorepo built with Next.js, Gatsby, and a shared React component library (`@chirashi/components`).
   - GitHub: https://github.com/iray-tno/chirashi-js
   - Language: TypeScript

@@ -1,7 +1,8 @@
 # build output
 dist/
-# generated types
+# generated types & compiled styles
 .astro/
+*.hozo.css
 
 # dependencies
 node_modules/

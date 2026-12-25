@@ -1,3 +1,5 @@
+export type ProjectSchemaType = 'SoftwareApplication' | 'SoftwareSourceCode';
+
 export interface Project {
   title: string;
   description: {
@@ -12,14 +14,16 @@ export interface Project {
     ja: string;
   };
   featured?: boolean;
+  schemaType: ProjectSchemaType;
+  operatingSystem?: string;
 }
 
 export const projects: Project[] = [
   {
     title: 'Envarly',
     description: {
-      en: 'A modern, intuitive Windows environment variable manager built with Tauri v2, React, TypeScript, and Rust. Inspect, edit, and safely preview changes before applying them to the registry.',
-      ja: 'Tauri v2、React、TypeScript、Rust で構築された直感的な Windows 環境変数マネージャー。レジストリへ適用する前に PATH やシステム環境変数の変更をプレビュー可能。',
+      en: 'Windows environment variable manager built with Tauri v2, React, TypeScript, and Rust. Preview every change as a diff before it touches the registry, with safe PATH editing, secret detection, and encrypted snapshots.',
+      ja: 'Tauri v2、React、TypeScript、Rust で構築された Windows 環境変数マネージャー。レジストリへ反映する前に差分プレビューでき、安全な PATH 編集・シークレット検出・暗号化スナップショットに対応しています。',
     },
     tags: ['Tauri v2', 'React', 'TypeScript', 'Rust', 'Windows'],
     githubUrl: 'https://github.com/iray-tno/envarly',
@@ -29,62 +33,69 @@ export const projects: Project[] = [
       ja: 'GUI ツール',
     },
     featured: true,
+    schemaType: 'SoftwareApplication',
+    operatingSystem: 'Windows 10, Windows 11',
   },
   {
     title: 'Hozo',
     description: {
-      en: 'A Rust-powered universal UI compiler and accessibility-first layer for React Native. Compiles JSX into semantic, high-performance web output or React Native primitives.',
-      ja: 'Rust 製のユニバーサル UI コンパイラおよび React Native 向けアクセシビリティファースト層。JSX を意味論的な Web 出力や React Native プリミティブへ変換。',
+      en: 'A Rust-powered universal UI framework and compiler for React Native. Write components with React Native primitives and Tailwind classes, and compile them into semantic HTML, CSS, and ARIA on the Web or native StyleSheet UI on iOS and Android.',
+      ja: 'Rust 製コンパイラで駆動する React Native 向けユニバーサル UI フレームワーク。React Native プリミティブと Tailwind クラスで書いたコンポーネントを、Web ではセマンティックな HTML/CSS/ARIA、モバイルではネイティブ UI へビルド時コンパイルします。',
     },
     tags: ['Rust', 'Compiler', 'React Native', 'TypeScript', 'Web'],
     githubUrl: 'https://github.com/iray-tno/hozo',
     siteUrl: 'https://iray-tno.github.io/hozo/',
     badge: {
-      en: 'Compiler',
-      ja: 'コンパイラ',
+      en: 'UI Compiler',
+      ja: 'UI コンパイラ',
     },
     featured: true,
+    schemaType: 'SoftwareSourceCode',
   },
   {
-    title: 'ankiniki',
+    title: 'Ankiniki',
     description: {
-      en: 'A flashcard and spaced repetition learning application tailored for developers.',
-      ja: '開発者向けに最適化されたフラッシュカード・分散学習（Spaced Repetition）アプリケーション。',
+      en: 'Anki note authoring, management, and study tool spanning CLI, VS Code, and a Tauri desktop app, with Markdown lesson authoring and AnkiConnect sync.',
+      ja: 'CLI・VS Code・Tauri デスクトップアプリから Anki ノートの作成・管理・学習を行えるツール。Markdown でのレッスン作成や AnkiConnect 連携に対応しています。',
     },
-    tags: ['TypeScript'],
+    tags: ['TypeScript', 'Tauri', 'CLI', 'Anki'],
     githubUrl: 'https://github.com/iray-tno/ankiniki',
     badge: {
-      en: 'App',
-      ja: 'アプリ',
+      en: 'App & CLI',
+      ja: 'アプリ & CLI',
     },
     featured: false,
+    schemaType: 'SoftwareApplication',
+    operatingSystem: 'Cross-platform',
   },
   {
-    title: 'prepkit',
+    title: 'PrepKit',
     description: {
-      en: 'Developer utility toolkit and workflow automation scripts to accelerate day-to-day work.',
-      ja: '日々の開発を効率化するユーティリティツールキットおよびワークスペース自動化スクリプト。',
+      en: 'Python CLI toolkit for competitive programming and machine learning workflows — C++/Rust preprocessing and minifying, test running, experiment tracking, and automation for AtCoder, CodinGame, and Kaggle.',
+      ja: '競技プログラミングと機械学習ワークフローを効率化する Python 製 CLI ツールキット。C++/Rust プリプロセッサ・ミニファイア、テスト実行、実験管理、AtCoder / CodinGame / Kaggle 向け自動化機能を備えています。',
     },
-    tags: ['Python', 'CLI'],
+    tags: ['Python', 'CLI', 'Competitive Programming', 'ML'],
     githubUrl: 'https://github.com/iray-tno/prepkit',
     badge: {
       en: 'CLI Tool',
       ja: 'CLI ツール',
     },
     featured: false,
+    schemaType: 'SoftwareSourceCode',
   },
   {
     title: 'chirashi-js',
     description: {
-      en: 'A lightweight JavaScript and TypeScript utility library focused on clean and composable helpers.',
-      ja: 'シンプルで組み合わせやすいヘルパー関数を提供する軽量 JavaScript / TypeScript ライブラリ。',
+      en: 'Personal blog monorepo built with Next.js, Gatsby, and a shared React component library (@chirashi/components).',
+      ja: 'Next.js・Gatsby と共有 React コンポーネントライブラリ（@chirashi/components）で構成された個人ブログ用モノレポ。',
     },
-    tags: ['TypeScript', 'Library'],
+    tags: ['TypeScript', 'Next.js', 'React', 'Monorepo'],
     githubUrl: 'https://github.com/iray-tno/chirashi-js',
     badge: {
-      en: 'Library',
-      ja: 'ライブラリ',
+      en: 'Blog / Monorepo',
+      ja: 'ブログ / モノレポ',
     },
     featured: false,
+    schemaType: 'SoftwareSourceCode',
   },
 ];
