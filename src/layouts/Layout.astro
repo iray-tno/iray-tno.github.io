@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { projects } from '../data/projects';
+import { SiteHeader } from '../components/SiteHeader';
+import { SiteFooter } from '../components/SiteFooter';
 
 interface Props {
   title?: string;
@@ -26,13 +28,15 @@ const {
   clarityId = 'yqtebp3thy',
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://iray-tno.github.io');
+const siteOrigin = Astro.site ?? 'https://iray-tno.github.io';
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin).toString();
 const siteName = 'iray-tno';
+const ogImageURL = 'https://avatars.githubusercontent.com/u/5704673?v=4';
 
-const enURL = new URL('/', Astro.site ?? 'https://iray-tno.github.io').toString();
-const jaURL = new URL('/ja/', Astro.site ?? 'https://iray-tno.github.io').toString();
+const enURL = new URL('/', siteOrigin).toString();
+const jaURL = new URL('/ja/', siteOrigin).toString();
+const inLanguage = lang === 'en' ? 'en-US' : 'ja-JP';
 
-// Structured Data for Google Site Name, Author, and Project Catalog
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -42,9 +46,22 @@ const jsonLd = {
       'url': 'https://iray-tno.github.io/',
       'name': siteName,
       'alternateName': ['tanao', 'iray-tno Projects'],
-      'description': description,
-      'inLanguage': lang === 'en' ? 'en-US' : 'ja-JP',
+      'inLanguage': ['en-US', 'ja-JP'],
       'publisher': {
+        '@id': 'https://iray-tno.github.io/#author',
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonicalURL}#webpage`,
+      'url': canonicalURL,
+      'name': title,
+      'description': description,
+      'inLanguage': inLanguage,
+      'isPartOf': {
+        '@id': 'https://iray-tno.github.io/#website',
+      },
+      'about': {
         '@id': 'https://iray-tno.github.io/#author',
       },
     },
@@ -54,33 +71,44 @@ const jsonLd = {
       'name': 'iray-tno',
       'alternateName': 'tanao',
       'url': 'https://github.com/iray-tno',
+      'image': ogImageURL,
       'sameAs': [
         'https://github.com/iray-tno',
-        'https://twitter.com/iray_tno',
-        'http://chiranoura.nobody.jp/',
+        'https://x.com/iray_tno',
       ],
-      'jobTitle': 'Software Developer',
     },
     {
       '@type': 'ItemList',
-      '@id': 'https://iray-tno.github.io/#projects',
-      'name': 'Featured Projects & Open Source Tools',
+      '@id': `${canonicalURL}#projects`,
+      'name': lang === 'en' ? 'Featured Projects & Open Source Tools' : 'プロジェクト & OSS 一覧',
       'itemListElement': projects.map((p, index) => ({
         '@type': 'ListItem',
         'position': index + 1,
         'item': {
-          '@type': 'SoftwareApplication',
+          '@type': p.schemaType,
           'name': p.title,
           'description': p.description[lang],
           'url': p.siteUrl ?? p.githubUrl,
           'codeRepository': p.githubUrl,
-          'applicationCategory': 'DeveloperApplication',
-          'operatingSystem': p.tags.includes('Windows') ? 'Windows' : 'Cross-platform',
+          ...(p.schemaType === 'SoftwareApplication'
+            ? {
+                'applicationCategory': 'DeveloperApplication',
+                'operatingSystem': p.operatingSystem ?? 'Cross-platform',
+              }
+            : {}),
         },
       })),
     },
   ],
 };
+
+const gaInlineScript = gaId
+  ? `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', ${JSON.stringify(gaId)});`
+  : '';
+
+const clarityInlineScript = clarityId
+  ? `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", ${JSON.stringify(clarityId)});`
+  : '';
 ---
 
 <!doctype html>
@@ -89,33 +117,21 @@ const jsonLd = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Google tag (gtag.js) -->
     {gaId && (
       <>
         <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
-        <script is:inline define:vars={{ gaId }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', gaId);
-        </script>
+        <script is:inline set:html={gaInlineScript} />
       </>
     )}
 
     <!-- Microsoft Clarity -->
-    {clarityId && (
-      <script type="text/javascript" is:inline define:vars={{ clarityId }}>
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", clarityId);
-      </script>
-    )}
+    {clarityId && <script is:inline set:html={clarityInlineScript} />}
 
     <!-- Search Engine Verification -->
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
@@ -132,7 +148,6 @@ const jsonLd = {
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
-    <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content="iray-tno" />
 
@@ -141,19 +156,23 @@ const jsonLd = {
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ja_JP'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'ja_JP' : 'en_US'} />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@iray_tno" />
+    <meta name="twitter:creator" content="@iray_tno" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
 
     <!-- JSON-LD Structured Data (Google Site Name + Author + ItemList Catalog) -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -161,85 +180,10 @@ const jsonLd = {
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
     <div class="fixed inset-0 -z-10 pointer-events-none opacity-40 dark:opacity-20 [background-image:radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-200 via-transparent to-transparent dark:from-indigo-900"></div>
 
-    <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 backdrop-blur-md sticky top-0 z-50 bg-white/70 dark:bg-zinc-950/70">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a href={lang === 'en' ? '/' : '/ja/'} class="flex items-center gap-2.5 font-bold text-lg tracking-tight group">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-mono text-sm transition-transform group-hover:scale-105">
-            i
-          </span>
-          <span class="group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-            iray-tno
-          </span>
-        </a>
+    <SiteHeader lang={lang} />
 
-        <div class="flex items-center gap-4 sm:gap-6 text-sm font-medium">
-          <!-- Language Switcher -->
-          <div class="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100/70 dark:bg-zinc-900/70 text-xs">
-            <a
-              href="/"
-              class:list={[
-                'px-2 py-1 rounded-md transition-all',
-                lang === 'en'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold shadow-xs'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200',
-              ]}
-            >
-              EN
-            </a>
-            <a
-              href="/ja/"
-              class:list={[
-                'px-2 py-1 rounded-md transition-all',
-                lang === 'ja'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold shadow-xs'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200',
-              ]}
-            >
-              JA
-            </a>
-          </div>
+    <slot />
 
-          <nav class="flex items-center gap-3 sm:gap-4">
-            <a
-              href="https://github.com/iray-tno"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1.5"
-            >
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
-              <span class="hidden sm:inline">GitHub</span>
-            </a>
-            <a
-              href="https://twitter.com/iray_tno"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-            >
-              X
-            </a>
-          </nav>
-        </div>
-      </div>
-    </header>
-
-    <main class="flex-1">
-      <slot />
-    </main>
-
-    <footer class="border-t border-zinc-200/80 dark:border-zinc-800/80 py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
-      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          © {new Date().getFullYear()} iray-tno. All rights reserved.
-        </div>
-        <div class="flex items-center gap-4">
-          <a href="https://github.com/iray-tno" class="hover:underline">GitHub</a>
-          <a href="https://twitter.com/iray_tno" class="hover:underline">X (@iray_tno)</a>
-          <a href="http://chiranoura.nobody.jp/" class="hover:underline">Blog</a>
-          <a href="/llms.txt" class="hover:underline text-zinc-400 dark:text-zinc-600">llms.txt</a>
-        </div>
-      </div>
-    </footer>
+    <SiteFooter lang={lang} />
   </body>
 </html>
